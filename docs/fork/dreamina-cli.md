@@ -83,12 +83,24 @@ Giới hạn từ `model ls --type video` trong lần kiểm tra này:
 | `seedance_2.0` | 1–12 | 0–9 | 0–3 | 0–3 | Ít nhất 1 ảnh hoặc video |
 | `seedance_2.5` | 1–50 | 0–30 | 0–10 | 0–10 | Ít nhất 1 ảnh, video hoặc audio |
 
-Đây là khả năng của **CLI và model**, không phải của adapter OpenMontage.
-`dreamina_cli_video` hiện hỗ trợ `t2v` và đúng **một file ảnh địa phương**
-trong `first_last_frame`; chưa nối `m2v`, nhiều ảnh, video hay audio. Adapter
-phải trả lỗi rõ ràng nếu caller truyền các tham chiếu chưa hỗ trợ, thay vì
-bỏ qua rồi tạo video chỉ từ prompt. Chưa chạy một tác vụ `m2v` tốn credits;
-quyền truy cập và giá của tác vụ cụ thể vẫn do server xác nhận.
+Adapter `dreamina_cli_video` hỗ trợ `t2v`, một `reference_image_path` qua
+`first_last_frame`, và `multimodal_to_video` qua `m2v`. Đầu vào `m2v` nhận
+`reference_image_path` / `reference_image_paths`, `reference_video_path` /
+`reference_video_paths`, `reference_audio_path` / `reference_audio_paths`.
+Các đường dẫn phải là file địa phương; adapter upload và truyền `--ref` theo
+thứ tự **ảnh, video, audio**, giữ thứ tự trong từng danh sách. Chỉ một ảnh ở
+`reference_image_path` tiếp tục dùng `first_last_frame`; thêm audio/video,
+danh sách nhiều ảnh, hoặc `operation: multimodal_to_video` sẽ dùng `m2v`.
+Có thể dùng `operation: image_to_video` cùng ảnh và audio; adapter tự chọn
+`m2v`. Không hỗ trợ URL hay resource ID có sẵn qua các trường này.
+
+Adapter kiểm tra giới hạn theo model trước khi upload. Với Seedance 2.0 Fast,
+tối đa 9 ảnh, 3 video, 3 audio **nhưng tổng cộng không quá 12 nguồn** và
+phải có ít nhất một ảnh hoặc video. Audio tham chiếu không bảo đảm lip-sync
+chính xác; chưa có thao tác lip-sync riêng trong adapter. Job được lưu cùng
+ID upload để có thể tiếp tục sau gián đoạn mà không upload lại mù quáng.
+Chưa chạy tác vụ `m2v` tốn credits; quyền truy cập và giá của tác vụ cụ thể
+vẫn do server xác nhận.
 
 ## Nghiệm thu thật (04/12/2026)
 

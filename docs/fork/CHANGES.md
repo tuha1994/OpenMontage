@@ -46,8 +46,11 @@ Registry và selector tự nhận hai provider theo `capability` và `provider`.
   `resolution`, `duration` và `output_path`. Lần gọi đầu lưu bản nháp và trả
   báo giá cùng số dư. Chỉ gọi tiếp với `approved_credits` sau khi người dùng
   duyệt hạn mức cụ thể. Timeout giữ nguyên `submit_id` để hỏi lại tác vụ cũ.
-  Adapter hiện hỗ trợ text-to-video hoặc một ảnh địa phương làm khung đầu;
-  CLI có `m2v` nhiều ảnh/audio/video nhưng adapter chưa nối chức năng đó.
+  Adapter hỗ trợ text-to-video, một ảnh địa phương làm khung đầu, và `m2v`
+  với nhiều ảnh/video/audio địa phương. Với Seedance 2.0 Fast, giới hạn là
+  9 ảnh, 3 video, 3 audio, tối đa 12 nguồn cộng lại; phải có ảnh hoặc video.
+  `reference_audio_path` là audio tham chiếu, chưa bảo đảm lip-sync chính xác.
+  Xem `docs/fork/dreamina-cli.md` để biết tên trường và cách tiếp tục job.
 
 ## Kiểm tra
 

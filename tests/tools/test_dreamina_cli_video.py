@@ -260,9 +260,6 @@ def test_registry_and_video_selector_discover_provider():
 
 
 @pytest.mark.parametrize("extra", [
-    {"reference_image_paths": ["first.png", "second.png"]},
-    {"reference_video_path": "reference.mp4"},
-    {"reference_audio_path": "reference.wav"},
     {"reference_image_url": "https://example.com/image.png"},
     {"references": ["res:example"]},
 ])
@@ -271,8 +268,115 @@ def test_unimplemented_references_fail_before_cli_side_effects(monkeypatch, tmp_
     monkeypatch.setattr(subprocess, "run", lambda *args, **kwargs: pytest.fail("CLI called"))
     params = {**inputs(tmp_path), **extra}
     result = DreaminaCLIVideo().execute(params)
-    assert not result.success and "m2v references are not implemented" in result.error
+    assert not result.success and "Unsupported Dreamina reference input" in result.error
     assert not Path(params["output_path"]).with_suffix(".dreamina-job.json").exists()
+
+
+def test_multimodal_uploads_audio_image_video_in_order_and_uses_m2v(tmp_path, cli):
+    image = tmp_path / "image.png"
+    video = tmp_path / "video.mp4"
+    audio = tmp_path / "audio.wav"
+    for path in (image, video, audio):
+        path.write_bytes(b"mock")
+    params = {**inputs(tmp_path), "operation": "image_to_video",
+              "reference_image_path": str(image), "reference_video_path": str(video),
+              "reference_audio_path": str(audio)}
+    quoted = DreaminaCLIVideo().execute(params)
+    assert quoted.data["approval_required"]
+    uploads = [c for c in commands(cli, ("resource", "upload")) if "--dry-run" not in c]
+    assert [c[c.index("--type") + 1] for c in uploads] == ["image", "video", "audio"]
+    created = commands(cli, ("node", "create"))
+    assert all(c[c.index("--mode") + 1] == "m2v" for c in created)
+    assert all(c.count("--ref") == 3 for c in created)
+    resources = ["res:" + c[c.index("--resource-id") + 1] for c in uploads]
+    actual = [created[0][i + 1] for i, word in enumerate(created[0][:-1]) if word == "--ref"]
+    assert actual == resources
+    assert DreaminaCLIVideo().execute({**params, "approved_credits": 40}).success
+    assert len([c for c in commands(cli, ("resource", "upload")) if "--dry-run" not in c]) == 3
+
+
+def test_seedance_fast_accepts_twelve_mixed_references(tmp_path, cli):
+    images = [tmp_path / f"image-{i}.png" for i in range(8)]
+    videos = [tmp_path / f"video-{i}.mp4" for i in range(2)]
+    audios = [tmp_path / f"audio-{i}.wav" for i in range(2)]
+    for path in (*images, *videos, *audios):
+        path.write_bytes(b"mock")
+    params = {**inputs(tmp_path), "operation": "multimodal_to_video",
+              "model": "seedance_2.0_fast",
+              "reference_image_paths": [str(p) for p in images],
+              "reference_video_paths": [str(p) for p in videos],
+              "reference_audio_paths": [str(p) for p in audios]}
+    result = DreaminaCLIVideo().execute(params)
+    assert result.data["approval_required"]
+    uploads = [c for c in commands(cli, ("resource", "upload")) if "--dry-run" not in c]
+    assert len(uploads) == 12
+    assert commands(cli, ("node", "create"))[0].count("--ref") == 12
+
+
+def test_audio_reference_auto_selects_m2v_when_operation_is_omitted(tmp_path, cli):
+    image = tmp_path / "image.png"
+    audio = tmp_path / "audio.wav"
+    image.write_bytes(b"mock")
+    audio.write_bytes(b"mock")
+    params = inputs(tmp_path)
+    params.pop("operation")
+    params.update(reference_image_path=str(image), reference_audio_path=str(audio),
+                  model="seedance_2.0_fast")
+    result = DreaminaCLIVideo().execute(params)
+    assert result.data["approval_required"]
+    assert result.data["resume_job"]["operation"] == "multimodal_to_video"
+    created = commands(cli, ("node", "create"))[0]
+    assert created[created.index("--mode") + 1] == "m2v"
+
+
+def test_seedance_fast_reference_limits_reject_before_cli(tmp_path, monkeypatch):
+    monkeypatch.setattr(subprocess, "run", lambda *args, **kwargs: pytest.fail("CLI called"))
+    monkeypatch.setattr(DreaminaCLIVideo, "get_status", lambda self: ToolStatus.AVAILABLE)
+    image = tmp_path / "image.png"
+    video = tmp_path / "video.mp4"
+    audio = tmp_path / "audio.wav"
+    image.write_bytes(b"mock")
+    video.write_bytes(b"mock")
+    audio.write_bytes(b"mock")
+    base = {**inputs(tmp_path), "model": "seedance_2.0_fast", "operation": "multimodal_to_video"}
+    cases = [
+        ({"reference_audio_path": str(audio)}, "at least one image or video"),
+        ({"reference_image_paths": [str(image)] * 10}, "at most 12 references"),
+        ({"reference_image_path": str(image), "reference_audio_paths": [str(audio)] * 4}, "at most 12 references"),
+        ({"reference_image_paths": [str(image)] * 9, "reference_video_paths": [str(video)] * 3,
+          "reference_audio_path": str(audio)}, "at most 12 references"),
+    ]
+    for extra, expected in cases:
+        result = DreaminaCLIVideo().execute({**base, **extra})
+        assert not result.success and expected in result.error
+    assert not Path(base["output_path"]).with_suffix(".dreamina-job.json").exists()
+
+
+def test_multimodal_uncertain_upload_recovers_without_reupload(tmp_path, cli):
+    image = tmp_path / "image.png"
+    audio = tmp_path / "audio.wav"
+    image.write_bytes(b"mock")
+    audio.write_bytes(b"mock")
+    params = {**inputs(tmp_path), "operation": "multimodal_to_video", "reference_image_path": str(image),
+              "reference_audio_path": str(audio)}
+    original = cli.__call__
+    class InterruptedCLI:
+        def __call__(self, command, **kwargs):
+            if command[1:3] == ["resource", "upload"] and "--dry-run" not in command and "audio" in command:
+                raise subprocess.TimeoutExpired(command, 90)
+            return original(command, **kwargs)
+    patch = pytest.MonkeyPatch()
+    try:
+        patch.setattr(subprocess, "run", InterruptedCLI())
+        first = DreaminaCLIVideo().execute(params)
+    finally:
+        patch.undo()
+    assert not first.success
+    assert first.data["resume_job"]["phase"] == "uploading"
+    resumed = DreaminaCLIVideo().execute(params)
+    assert resumed.data["approval_required"]
+    assert len([c for c in commands(cli, ("resource", "upload")) if "--dry-run" not in c]) == 1
+    assert len(commands(cli, ("resource", "get"))) == 1
 
 
 def test_not_logged_in_is_unavailable(monkeypatch):
