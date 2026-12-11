@@ -1,0 +1,5 @@
+# Stage registration request
+
+Register research, pitch, story and screenplay in that order after integration. The four directors are skills/pipelines/ai-film/{research,pitch,story,screenplay}-director.md. Research produces research_brief. Pitch consumes it and produces film_pitch and decision_log. Configure the pitch human approval gate explicitly. Story consumes the approved pitch and decision log and produces film_beats. Screenplay consumes film_beats and film_pitch and produces film_screenplay using fountain_to_screenplay.
+
+The numbered Fountain heading supplies scene_id. Each scene carries character_ids for visible and speaking characters, ordered action/dialogue blocks and per-line character_id, dialogue_id, delivery and text. Use explicit cue metadata for stable dialogue links when inserting or reordering lines. Voice consumes the approved lines. Bible cross-checks identities and board assigns shot IDs. The Fountain master retains original formatting and boneyards. Canonical export retains content and writes explicit IDs.
