@@ -1,0 +1,18 @@
+name: film-proof
+version: "1"
+category: cinematic
+stages:
+  - name: screenplay
+    skill: screenplay-director
+    produces: [film_screenplay]
+    human_approval_default: true
+  - name: dailies
+    skill: dailies-director
+    required_artifacts_in: [film_screenplay]
+    tools_available: [video_selector]
+    produces: [script, scene_plan, asset_manifest, edit_decisions, decision_log]
+  - name: compose
+    skill: compose-director
+    required_artifacts_in: [edit_decisions, asset_manifest]
+    tools_available: [video_compose]
+    produces: [render_report]
