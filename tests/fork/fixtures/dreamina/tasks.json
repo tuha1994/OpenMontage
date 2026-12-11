@@ -1,0 +1,14 @@
+{
+  "apimart": {
+    "submit": {"code": 200, "data": [{"task_id": "job-123"}]},
+    "finish": {"code": 200, "data": {"status": "completed", "result": {"videos": [{"url": ["https://media.invalid/take.mp4"]}]}}}
+  },
+  "byteplus": {
+    "submit": {"id": "job-123"},
+    "finish": {"status": "succeeded", "content": {"video_url": "https://media.invalid/take.mp4"}}
+  },
+  "cli": {
+    "submit": {"ok": true, "data": {"submission": {"submitId": "job-123"}}},
+    "finish": {"ok": true, "data": {"state": "success", "resources": [{"state": "success", "resourceId": "video-fixture"}]}}
+  }
+}
