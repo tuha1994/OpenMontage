@@ -1,0 +1,42 @@
+{
+  "version": "1.0",
+  "treatment": "A distress call interrupts a station keeper's last shift.",
+  "acts": [
+    {
+      "act": 1,
+      "beats": [
+        {
+          "beat_id": "b1",
+          "sequence": "sq1",
+          "story_event": "Hear the call",
+          "retention_hook": "Who called?",
+          "payoff": "A name"
+        }
+      ]
+    },
+    {
+      "act": 2,
+      "beats": [
+        {
+          "beat_id": "b2",
+          "sequence": "sq2",
+          "story_event": "Trace the line",
+          "retention_hook": "Who cut the line?",
+          "payoff": "A time"
+        }
+      ]
+    },
+    {
+      "act": 3,
+      "beats": [
+        {
+          "beat_id": "b3",
+          "sequence": "sq3",
+          "story_event": "Answer the call",
+          "retention_hook": "Will the message arrive?",
+          "payoff": "A reply"
+        }
+      ]
+    }
+  ]
+}

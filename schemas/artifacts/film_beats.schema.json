@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "openmontage/artifacts/film_beats",
+  "title": "Film beats",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "treatment",
+    "acts"
+  ],
+  "properties": {
+    "version": {
+      "const": "1.0"
+    },
+    "treatment": {
+      "type": "string",
+      "minLength": 1
+    },
+    "acts": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "prefixItems": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "act",
+            "beats"
+          ],
+          "properties": {
+            "act": {
+              "const": 1
+            },
+            "beats": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "beat_id",
+                  "sequence",
+                  "story_event",
+                  "retention_hook",
+                  "payoff"
+                ],
+                "properties": {
+                  "beat_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "sequence": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "story_event": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "retention_hook": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "payoff": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "minItems": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "act",
+            "beats"
+          ],
+          "properties": {
+            "act": {
+              "const": 2
+            },
+            "beats": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "beat_id",
+                  "sequence",
+                  "story_event",
+                  "retention_hook",
+                  "payoff"
+                ],
+                "properties": {
+                  "beat_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "sequence": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "story_event": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "retention_hook": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "payoff": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "minItems": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "act",
+            "beats"
+          ],
+          "properties": {
+            "act": {
+              "const": 3
+            },
+            "beats": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "beat_id",
+                  "sequence",
+                  "story_event",
+                  "retention_hook",
+                  "payoff"
+                ],
+                "properties": {
+                  "beat_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "sequence": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "story_event": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "retention_hook": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "payoff": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "minItems": 1
+            }
+          }
+        }
+      ]
+    }
+  }
+}

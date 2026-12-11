@@ -1,0 +1,35 @@
+{
+  "version": "1.0",
+  "preamble": [],
+  "cut_material": [],
+  "scenes": [
+    {
+      "scene_id": "12",
+      "heading": "NỘI. GA - ĐÊM",
+      "act": "Hồi một",
+      "sequence": "Tiếng chuông",
+      "synopsis": "Ai gọi?",
+      "action": [
+        "Linh nhấc máy."
+      ],
+      "dialogue": [
+        {
+          "dialogue_id": "hello",
+          "character_id": "linh",
+          "character_name": "LINH",
+          "text": "Ai đó?",
+          "delivery": "unknown",
+          "parenthetical": "",
+          "dual": false
+        }
+      ],
+      "order": [
+        "action",
+        "dialogue"
+      ],
+      "character_ids": [
+        "linh"
+      ]
+    }
+  ]
+}

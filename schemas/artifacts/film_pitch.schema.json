@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "openmontage/artifacts/film_pitch",
+  "title": "Film pitch",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "logline",
+    "comps",
+    "genre_promise",
+    "audience",
+    "duration_seconds",
+    "render_runtime",
+    "sample",
+    "delivery_spec",
+    "budget_by_act_usd"
+  ],
+  "properties": {
+    "version": {
+      "const": "1.0"
+    },
+    "logline": {
+      "type": "string",
+      "minLength": 1
+    },
+    "comps": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "genre_promise": {
+      "type": "string",
+      "minLength": 1
+    },
+    "audience": {
+      "type": "string",
+      "minLength": 1
+    },
+    "duration_seconds": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "render_runtime": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sample": {
+      "type": "string",
+      "minLength": 1
+    },
+    "delivery_spec": {
+      "type": "string",
+      "minLength": 1
+    },
+    "budget_by_act_usd": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "act_1",
+        "act_2",
+        "act_3"
+      ],
+      "properties": {
+        "act_1": {
+          "type": "number",
+          "minimum": 0
+        },
+        "act_2": {
+          "type": "number",
+          "minimum": 0
+        },
+        "act_3": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "openmontage/artifacts/film_screenplay",
+  "title": "Film screenplay",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "preamble",
+    "cut_material",
+    "scenes"
+  ],
+  "properties": {
+    "version": {
+      "const": "1.0"
+    },
+    "preamble": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "cut_material": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scene_id",
+          "heading",
+          "act",
+          "sequence",
+          "synopsis",
+          "action",
+          "dialogue",
+          "order",
+          "character_ids"
+        ],
+        "properties": {
+          "scene_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "heading": {
+            "type": "string",
+            "minLength": 1
+          },
+          "act": {
+            "type": "string"
+          },
+          "sequence": {
+            "type": "string"
+          },
+          "synopsis": {
+            "type": "string",
+            "minLength": 1
+          },
+          "action": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "dialogue": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "dialogue_id",
+                "character_id",
+                "character_name",
+                "text",
+                "delivery",
+                "parenthetical",
+                "dual"
+              ],
+              "properties": {
+                "dialogue_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "character_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "character_name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "delivery": {
+                  "enum": [
+                    "on_screen",
+                    "vo",
+                    "os"
+                  ]
+                },
+                "parenthetical": {
+                  "type": "string"
+                },
+                "dual": {
+                  "type": "boolean"
+                },
+                "inline_directions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["before_line", "direction"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "before_line": {"type": "integer", "minimum": 0},
+                      "direction": {"type": "string"}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "order": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "action",
+                "dialogue"
+              ]
+            }
+          },
+          "character_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          }
+        }
+      },
+      "minItems": 1
+    }
+  }
+}
