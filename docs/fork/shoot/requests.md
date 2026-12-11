@@ -1,0 +1,1 @@
+Register the shoot and dailies directors after keyframes and dialogue. Shoot uses the pinned Dreamina adapter and FilmTasks, and dailies exports film_takes from the approved ledger for edit and Backlot. Inputs include film_shot_list, film_keyframes, film_dialogue and the approved previs video for D3.
