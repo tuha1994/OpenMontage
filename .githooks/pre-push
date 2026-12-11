@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+branch=$(git symbolic-ref --quiet HEAD)
+tip=$(git rev-parse HEAD)
+while read -r local_ref local_sha remote_ref remote_sha; do
+    if [ "$local_sha" != "$tip" ] || [ "$remote_ref" != "$branch" ]; then
+        echo "Push gate expects the checked-out branch tip and its matching remote branch." >&2
+        exit 1
+    fi
+done
+if [ -x .venv/Scripts/python.exe ]; then
+    exec .venv/Scripts/python.exe scripts/fork/gate.py --stage push
+fi
+if [ -x .venv/bin/python ]; then
+    exec .venv/bin/python scripts/fork/gate.py --stage push
+fi
+exec python scripts/fork/gate.py --stage push

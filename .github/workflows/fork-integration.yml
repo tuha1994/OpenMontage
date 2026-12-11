@@ -1,0 +1,115 @@
+name: fork-integration
+on:
+  # Use the trusted default-branch workflow after feature push CI.
+  workflow_run:
+    workflows: [fork-ci]
+    types: [completed]
+    branches: ['feat/**']
+  schedule:
+    - cron: '0 19 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fork-nightly
+  cancel-in-progress: true
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/develop' && (github.event_name != 'workflow_run' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.merge.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+          fetch-depth: 0
+          persist-credentials: false
+      - id: merge
+        run: |
+          set -euo pipefail
+          git config user.name fork-integration-bot
+          git config user.email fork-integration-bot@users.noreply.github.com
+          git switch -c candidate origin/develop
+          failed=0
+          while IFS= read -r ref; do
+            if git merge --no-ff --no-edit "$ref"; then
+              echo "[OK] $ref" >> "$GITHUB_STEP_SUMMARY"
+            else
+              git merge --abort
+              echo "[CONFLICT] $ref" >> "$GITHUB_STEP_SUMMARY"
+              failed=1
+            fi
+          done < <(git for-each-ref --format='%(refname)' refs/remotes/origin/feat/)
+          test "$failed" = 0
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          git bundle create "$RUNNER_TEMP/candidate.bundle" refs/heads/candidate
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate
+          path: ${{ runner.temp }}/candidate.bundle
+          retention-days: 1
+  test:
+    needs: prepare
+    runs-on: windows-latest
+    env:
+      PYTHONUTF8: '1'
+      CANDIDATE: ${{ needs.prepare.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate
+          path: ${{ runner.temp }}
+      - shell: bash
+        run: |
+          set -euo pipefail
+          target="$(cygpath -u "$RUNNER_TEMP")/trusted-policy"
+          mkdir "$target"
+          git archive HEAD scripts/fork config/fork docs/fork/baseline.md | tar -x -C "$target"
+          git fetch "$(cygpath -u "$RUNNER_TEMP")/candidate.bundle" refs/heads/candidate
+          test "$(git rev-parse FETCH_HEAD)" = "$CANDIDATE"
+          git switch -c integration/nightly "$CANDIDATE"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          if (!(Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg -y --no-progress
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          python -m pip install -r requirements-dev.txt piper-tts
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm --prefix remotion-composer ci
+      - shell: pwsh
+        run: |
+          $env:FORK_GATE_WORKTREE = $env:GITHUB_WORKSPACE
+          python "$env:RUNNER_TEMP/trusted-policy/scripts/fork/gate.py" --stage push
+  publish:
+    needs: [prepare, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      CANDIDATE: ${{ needs.prepare.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate
+          path: ${{ runner.temp }}
+      - run: |
+          git fetch "$RUNNER_TEMP/candidate.bundle" refs/heads/candidate
+          test "$(git rev-parse FETCH_HEAD)" = "$CANDIDATE"
+          git push --force origin "$CANDIDATE:refs/heads/integration/nightly"

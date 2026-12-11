@@ -1,0 +1,91 @@
+branches:
+  feat/core:
+    - pipeline_defs/ai-film.yaml
+    - skills/pipelines/ai-film/executive-producer.md
+    - tools/fork/__init__.py
+    - tools/fork/_common/**
+    - tests/fork/e2e/**
+    - .env.fork.example
+    - AGENTS.md
+    - tests/fork/core/**
+  feat/qa:
+    - .githooks/**
+    - scripts/fork/**
+    - config/fork/branches.yaml
+    - config/fork/gates.yaml
+    - .github/workflows/fork-*.yml
+    - tests/fork/conftest.py
+    - tests/fork/qa/**
+  feat/apimart:
+    - tools/fork/apimart/**
+    - tests/fork/fixtures/apimart/**
+    - .agents/skills/fork-apimart/**
+    - tests/fork/apimart/**
+  feat/eleven:
+    - tools/fork/elevenlabs/**
+    - tests/fork/fixtures/elevenlabs/**
+    - tests/fork/elevenlabs/**
+  feat/dreamina:
+    - tools/fork/dreamina/**
+    - config/fork/dreamina_models.yaml
+    - tests/fork/fixtures/dreamina/**
+    - tests/fork/dreamina/**
+  feat/story:
+    - tools/fork/screenplay/**
+    - skills/pipelines/ai-film/research-director.md
+    - skills/pipelines/ai-film/pitch-director.md
+    - skills/pipelines/ai-film/story-director.md
+    - skills/pipelines/ai-film/screenplay-director.md
+    - schemas/artifacts/film_pitch.schema.json
+    - schemas/artifacts/film_beats.schema.json
+    - schemas/artifacts/film_screenplay.schema.json
+    - tests/fork/story/**
+  feat/bible:
+    - tools/fork/continuity/**
+    - skills/pipelines/ai-film/bible-director.md
+    - schemas/artifacts/film_*_bible.schema.json
+    - tests/fork/bible/**
+  feat/board:
+    - tools/fork/shotlist/**
+    - skills/pipelines/ai-film/shotlist-director.md
+    - schemas/artifacts/film_shot_list.schema.json
+    - tests/fork/board/**
+  feat/previs:
+    - tools/fork/previs/**
+    - blender_scripts/fork/**
+    - skills/pipelines/ai-film/previs-director.md
+    - tests/fork/previs/**
+  feat/voice:
+    - tools/fork/voice/**
+    - skills/pipelines/ai-film/voice-director.md
+    - schemas/artifacts/film_dialogue.schema.json
+    - tests/fork/voice/**
+  feat/frames:
+    - tools/fork/keyframes/**
+    - skills/pipelines/ai-film/keyframe-director.md
+    - schemas/artifacts/film_keyframes.schema.json
+    - tests/fork/frames/**
+  feat/shoot:
+    - tools/fork/shoot/**
+    - skills/pipelines/ai-film/shoot-director.md
+    - skills/pipelines/ai-film/dailies-director.md
+    - schemas/artifacts/film_takes.schema.json
+    - tests/fork/shoot/**
+  feat/cut:
+    - tools/fork/edit/**
+    - skills/pipelines/ai-film/cut-director.md
+    - tests/fork/cut/**
+  feat/sound:
+    - tools/fork/sound/**
+    - skills/pipelines/ai-film/sound-director.md
+    - schemas/artifacts/film_sound_plan.schema.json
+    - tests/fork/sound/**
+  feat/finish:
+    - styles/fork-*.yaml
+    - tools/fork/finish/**
+    - skills/pipelines/ai-film/finish-director.md
+    - skills/pipelines/ai-film/qc-director.md
+    - skills/pipelines/ai-film/deliver-director.md
+    - tests/fork/finish/**
+  feat/ui:
+    - studio-film/**
