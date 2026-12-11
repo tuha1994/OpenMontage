@@ -1,0 +1,61 @@
+{
+  "screenplay": {
+    "scenes": [
+      {
+        "scene_id": "12",
+        "dialogue": [
+          {
+            "dialogue_id": "12-L1",
+            "character_id": "linh",
+            "delivery": "on_screen"
+          }
+        ]
+      }
+    ]
+  },
+  "character_bible": {
+    "characters": [
+      {
+        "character_id": "linh",
+        "identity_version": "v1",
+        "references": [
+          {
+            "path": "assets/linh.png"
+          }
+        ],
+        "approved": true
+      }
+    ]
+  },
+  "breakdown": [
+    {
+      "scene_id": "12",
+      "shot_id": "12-A",
+      "location_id": "station",
+      "look_id": "night",
+      "aspects": {
+        "subject": "Linh with suitcase",
+        "subject_motion": "Touches the door",
+        "scene": "Station at night",
+        "spatial_framing": "Medium close shot",
+        "camera": "Static 50mm"
+      },
+      "axis": "South of platform line; Linh faces screen right",
+      "features": [
+        "static_dialogue"
+      ],
+      "duration_seconds": 5,
+      "character_ids": [
+        "linh"
+      ],
+      "dialogue": [
+        {
+          "dialogue_id": "12-L1",
+          "start_seconds": 1,
+          "end_seconds": 3
+        }
+      ]
+    }
+  ],
+  "max_duration_seconds": 5
+}
