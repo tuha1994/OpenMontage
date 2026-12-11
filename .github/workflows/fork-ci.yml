@@ -1,0 +1,55 @@
+name: fork-ci
+on:
+  push:
+    branches: ['feat/**']
+  pull_request:
+    branches: [develop]
+permissions:
+  contents: read
+jobs:
+  fork-ci:
+    runs-on: windows-latest
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          if (!(Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg -y --no-progress
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          python -m pip install -r requirements-dev.txt piper-tts
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm --prefix remotion-composer ci
+      - name: Apply the protected base policy to the tested checkout
+        shell: pwsh
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          SOURCE_BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          $base = if ($env:BASE_SHA) { $env:BASE_SHA } else { git rev-parse origin/develop }
+          git cat-file -e "${base}:scripts/fork/gate.py" 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            if ($env:SOURCE_BRANCH -ne 'feat/qa') { throw 'Merge the protected QA gate first' }
+            Write-Output 'Initial QA bootstrap: candidate policy requires maintainer review.'
+            python scripts/fork/gate.py --stage push --ci
+            exit $LASTEXITCODE
+          }
+          $zip = Join-Path $env:RUNNER_TEMP policy.zip
+          $policy = Join-Path $env:RUNNER_TEMP policy
+          git archive --format=zip "--output=$zip" $base scripts/fork config/fork docs/fork/baseline.md
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Expand-Archive -LiteralPath $zip -DestinationPath $policy
+          $env:FORK_GATE_WORKTREE = $env:GITHUB_WORKSPACE
+          python "$policy/scripts/fork/gate.py" --stage push --ci

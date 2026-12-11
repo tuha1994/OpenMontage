@@ -1,0 +1,80 @@
+name: fork-sync-upstream
+on:
+  schedule:
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fork-sync
+  cancel-in-progress: false
+jobs:
+  probe:
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    outputs:
+      update: ${{ steps.compare.outputs.update }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+          fetch-depth: 0
+          persist-credentials: false
+      - id: compare
+        run: |
+          git fetch https://github.com/OpenMontageInc/OpenMontage.git refs/heads/main
+          upstream=$(git rev-parse FETCH_HEAD)
+          git merge-base --is-ancestor origin/main "$upstream"
+          if [ "$(git rev-parse origin/main)" = "$upstream" ] && git merge-base --is-ancestor "$upstream" origin/develop; then
+            echo 'Up to date.' >> "$GITHUB_STEP_SUMMARY"
+            echo 'update=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'update=true' >> "$GITHUB_OUTPUT"
+          fi
+  sync:
+    needs: probe
+    if: needs.probe.outputs.update == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify sync credential is configured
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
+        run: test -n "$GH_TOKEN" || { echo 'Configure SYNC_TOKEN to update the mirror and sync PR.'; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+          fetch-depth: 0
+          token: ${{ secrets.SYNC_TOKEN }}
+      - name: Fast-forward mirror and prepare sync PR
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config user.name fork-sync-bot
+          git config user.email fork-sync-bot@users.noreply.github.com
+          git fetch https://github.com/OpenMontageInc/OpenMontage.git refs/heads/main
+          upstream=$(git rev-parse FETCH_HEAD)
+          git merge-base --is-ancestor origin/main "$upstream"
+          git push origin "$upstream:refs/heads/main"
+          if git merge-base --is-ancestor "$upstream" origin/develop; then
+            echo 'Up to date.'
+            exit 0
+          fi
+          branch="sync/upstream-$(date -u +%Y%m%d)"
+          if git show-ref --verify --quiet "refs/remotes/origin/$branch"; then
+            git switch -c "$branch" "origin/$branch"
+          else
+            git switch -c "$branch" origin/develop
+          fi
+          if ! git merge --no-edit --no-ff "$upstream" || ! git merge --no-edit origin/develop; then
+            git merge --abort
+            title="Upstream sync conflict $(date -u +%F)"
+            if ! gh issue list --state open --json title --jq '.[].title' | grep -Fxq "$title"; then
+              gh issue create --title "$title" --body "Resolve manually following SPEC section 2.8."
+            fi
+            exit 1
+          fi
+          git push origin "HEAD:refs/heads/$branch"
+          if [ -z "$(gh pr list --head "$branch" --base develop --state open --json number --jq '.[0].number // empty')" ]; then
+            gh pr create --base develop --head "$branch" --title "Sync upstream $(date -u +%F)" --body "Merge after CI passes."
+          fi

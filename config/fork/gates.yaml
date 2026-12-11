@@ -1,0 +1,39 @@
+branches:
+  feat/core:
+    tests: [tests/fork/core, tests/contracts/test_pipeline_catalog.py]
+    registry: discovery
+  feat/qa:
+    tests: [tests/fork/qa]
+  feat/apimart:
+    tests: [tests/fork/apimart]
+    registry: apimart_gpt_image
+  feat/eleven:
+    tests: [tests/fork/elevenlabs]
+    registry: elevenlabs_sfx
+  feat/dreamina:
+    tests: [tests/fork/dreamina]
+    registry: dreamina_video
+    models: config/fork/dreamina_models.yaml
+  feat/story:
+    tests: [tests/fork/story, tests/contracts/test_skill_reference_paths.py]
+  feat/bible:
+    tests: [tests/fork/bible, tests/contracts/test_skill_reference_paths.py]
+  feat/board:
+    tests: [tests/fork/board, tests/contracts/test_skill_reference_paths.py]
+  feat/previs:
+    tests: [tests/fork/previs]
+    compile_dir: blender_scripts/fork
+  feat/voice:
+    tests: [tests/fork/voice, tests/contracts/test_skill_reference_paths.py]
+  feat/frames:
+    tests: [tests/fork/frames, tests/contracts/test_skill_reference_paths.py]
+  feat/shoot:
+    tests: [tests/fork/shoot, tests/contracts/test_skill_reference_paths.py]
+  feat/cut:
+    tests: [tests/fork/cut]
+  feat/sound:
+    tests: [tests/fork/sound]
+  feat/finish:
+    tests: [tests/fork/finish]
+  feat/ui:
+    npm: studio-film
