@@ -1,0 +1,19 @@
+# Canvas CLI catalog, BytePlus ModelArk model catalog, APIMart Seedance video API.
+default: seedance-2.0-fast
+models:
+  seedance-2.0-fast:
+    cli: seedance_2.0_fast
+    byteplus: dreamina-seedance-2-0-fast-260128
+    apimart: doubao-seedance-2.0-fast
+  seedance-2.0:
+    cli: seedance_2.0
+    byteplus: dreamina-seedance-2-0-260128
+    apimart: doubao-seedance-2.0
+  seedance-2.0-mini:
+    cli: seedance_2.0_mini
+    byteplus: dreamina-seedance-2-0-mini-260615
+    apimart: null
+  seedance-2.5:
+    cli: seedance_2.5
+    byteplus: dreamina-seedance-2-5-260628
+    apimart: seedance-2.5
