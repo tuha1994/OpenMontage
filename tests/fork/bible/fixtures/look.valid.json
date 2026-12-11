@@ -1,0 +1,12 @@
+{
+  "looks": [
+    {
+      "look_id": "dawn",
+      "palette": [
+        "amber"
+      ],
+      "lighting": "Morning sidelight",
+      "skin_tone_guidance": "Preserve warm undertones"
+    }
+  ]
+}
