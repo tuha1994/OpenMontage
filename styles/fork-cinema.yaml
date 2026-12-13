@@ -1,0 +1,32 @@
+identity:
+  name: Cinema finishing
+  category: cinematic
+  mood: Grounded, tactile and spacious
+  pace: deliberate
+visual_language:
+  color_palette:
+    primary: ["#253943", "#684837"]
+    accent: ["#EDB779"]
+    background: "#14191D"
+    text: "#F6F0E6"
+    muted: "#B6B2AA"
+  composition: Preserve the approved camera axis, screen direction and face framing.
+  texture: Match the look bible before applying a shared grain pass.
+typography:
+  headings: {font: Barlow Condensed, weight: 600}
+  body: {font: Barlow, weight: 400}
+motion:
+  transitions: [cut, dissolve]
+  animation_style: Motivate transitions with subject motion and story beats.
+  pacing_rules: {text_card_hold_seconds: 3}
+audio:
+  voice_style: Natural dynamics with intelligible dialogue.
+  music_mood: Follow the approved sequence score.
+  music_volume: 0.12
+asset_generation:
+  image_prompt_prefix: "Match the approved photographic look reference. "
+  consistency_anchors: [Character identity, Skin tone, Screen direction]
+quality_rules:
+  - Match exposure and white balance across adjoining shots before the show LUT.
+  - Review opening, midpoint, climax and closing frames at delivery resolution.
+  - Keep dialogue intelligible and check the encoded web master against the sound spec.
