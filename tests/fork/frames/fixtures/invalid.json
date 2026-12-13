@@ -1,0 +1,16 @@
+{
+  "shots": [
+    {
+      "scene_id": "12",
+      "shot_id": "",
+      "first": {
+        "path": "first.png",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "last": {
+        "path": "last.png",
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    }
+  ]
+}

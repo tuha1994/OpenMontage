@@ -1,0 +1,11 @@
+{
+  "locations": [
+    {
+      "location_id": "kitchen",
+      "description": "Bếp cũ",
+      "continuity_rules": [
+        "Cửa sổ hướng đông"
+      ]
+    }
+  ]
+}

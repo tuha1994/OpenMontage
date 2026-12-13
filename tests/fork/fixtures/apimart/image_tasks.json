@@ -1,0 +1,9 @@
+{
+  "submit": {"code": 200, "data": [{"task_id": "task_demo", "status": "submitted"}]},
+  "pending": {"code": 200, "data": {"id": "task_demo", "status": "pending"}},
+  "completed": {"code": 200, "data": {
+    "id": "task_demo", "status": "completed", "cost": 0.03, "credits_cost": 0.3,
+    "result": {"images": [{"url": ["https://media.example.test/image.png"]}]}
+  }},
+  "failed": {"code": 200, "data": {"id": "task_demo", "status": "failed", "error": {"message": "provider detail"}}}
+}

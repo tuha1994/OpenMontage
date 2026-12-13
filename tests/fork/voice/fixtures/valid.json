@@ -1,0 +1,43 @@
+{
+  "duration_seconds": 2,
+  "shots": [
+    {
+      "scene_id": "12",
+      "shot_id": "12a",
+      "start_seconds": 0,
+      "duration_seconds": 2,
+      "planned_duration_seconds": 2
+    }
+  ],
+  "cues": [
+    {
+      "scene_id": "12",
+      "shot_id": "12a",
+      "dialogue_id": "12.1",
+      "character_id": "linh",
+      "delivery": "on_screen",
+      "text": "Linh",
+      "start_seconds": 0,
+      "duration_seconds": 1,
+      "voice_id": "cast-a",
+      "model_id": "fixture-model",
+      "audio_path": "audio/take.wav",
+      "words": [
+        {
+          "word": "Linh",
+          "start": 0,
+          "end": 0.9
+        }
+      ],
+      "m2v": {
+        "reference_image_paths": [
+          "characters/linh.png"
+        ],
+        "reference_audio_paths": [
+          "audio/take.wav"
+        ]
+      },
+      "identity_version": "v1"
+    }
+  ]
+}
