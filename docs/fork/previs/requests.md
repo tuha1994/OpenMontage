@@ -1,0 +1,1 @@
+Core should register film_previs and the previs director. The camera plan contains fps and ordered blocks with shot_id, scene_id, first, last, camera_start and camera_end. Preserve the approved camera plan and rendered animation as shot dependencies.
