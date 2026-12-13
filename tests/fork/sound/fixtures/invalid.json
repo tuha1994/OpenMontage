@@ -1,0 +1,27 @@
+{
+  "edit_version": "cut-v3",
+  "edit_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "duration_seconds": 4,
+  "status": "approved",
+  "cues": [
+    {
+      "id": "s1",
+      "scope_id": "seq-A",
+      "kind": "score",
+      "path": "music.wav",
+      "gain_db": -9,
+      "start_seconds": 0,
+      "source_in_seconds": 0,
+      "duration_seconds": 4
+    }
+  ],
+  "mix": {
+    "path": "mix.m4a",
+    "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "codec": "aac",
+    "sample_rate": 48000,
+    "channels": 2,
+    "integrated_lufs": -16,
+    "true_peak_dbtp": -2
+  }
+}
