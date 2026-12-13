@@ -1,5 +1,5 @@
 """Build versioned edit decisions in the upstream artifact format."""
-from collections import defaultdict
+from itertools import groupby
 from hashlib import sha256
 import json
 import math
@@ -55,14 +55,17 @@ def check_previous(previous, stage, runtime):
         raise ValueError("Approved render runtime changed")
 
 
-def pacing_warnings(rows, groups):
+def pacing_warnings(rows):
     warnings = []
-    for (scene, pace), durations in groups.items():
-        average = sum(durations) / len(durations)
+    for (scene, pace), run in groupby(rows, key=lambda row: (row["scene_id"], row["pacing"])):
+        segment = list(run)
+        start, end = segment[0]["start_seconds"], segment[-1]["end_seconds"]
+        average = (end - start) / len(segment)
         low, high = PACING[pace]
         if not low <= average <= high:
             warnings.append(dict(kind="average_shot_length", scene_id=scene,
-                                 pacing=pace, average_seconds=round(average, 6)))
+                                 pacing=pace, average_seconds=round(average, 6),
+                                 start_seconds=start, end_seconds=end))
     for row in rows:
         points = [row["start_seconds"], *row["change_points_seconds"], row["end_seconds"]]
         for start, end in zip(points, points[1:]):
@@ -117,7 +120,7 @@ def build_edit(project_dir, film_takes, selections, stage, previous=None, film_p
     selected_ids = [item["shot_id"] for item in selections]
     if stage == "assembly" and set(selected_ids) != set(takes):
         raise ValueError("Assembly must include every approved shot")
-    cuts, timeline, groups, media_durations = [], [], defaultdict(list), {}
+    cuts, timeline, media_durations = [], [], {}
     cut_ids = set()
     offset = 0
     for selection in selections:
@@ -139,7 +142,6 @@ def build_edit(project_dir, film_takes, selections, stage, previous=None, film_p
         pace = selection["pacing"]
         if pace not in PACING or duration <= 0:
             raise ValueError("Invalid pacing group or empty cut")
-        groups[take["scene_id"], pace].append(duration)
         finish = round(offset + duration, 6)
         changes = [seconds(value) for value in selection.get("change_points_seconds", [])]
         if any(not start < value < end for value in changes) or sorted(set(changes)) != changes:
@@ -185,7 +187,7 @@ def build_edit(project_dir, film_takes, selections, stage, previous=None, film_p
         if any((r["shot_id"], r["take_id"], r["revision"]) not in approvals for r in timeline):
             raise ValueError("New or changed approved take requires a new assembly")
     metadata = dict(stage=stage, runtime_seconds=offset, timeline=timeline,
-                    pacing_warnings=pacing_warnings(timeline, groups), review_required=True,
+                    pacing_warnings=pacing_warnings(timeline), review_required=True,
                     parent_edit_version=previous["metadata"]["edit_version"] if previous else None)
     edit = dict(version="1.0", cuts=cuts, render_runtime=plan["render_runtime"], metadata=metadata)
     for key in ("renderer_family", "composition_mode"):

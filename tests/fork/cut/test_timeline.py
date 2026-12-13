@@ -55,8 +55,9 @@ def test_match_and_group_warnings(inputs):
     edit = build_edit(**inputs, stage="assembly")
     assert edit["cuts"][1]["reason"] == "red scarf"
     warnings = edit["metadata"]["pacing_warnings"]
-    assert [(w["pacing"], w["average_seconds"]) for w in warnings if "pacing" in w] == [
-        ("suspense", 10.5), ("dialogue", 9)]
+    assert [(w["pacing"], w["average_seconds"], w["start_seconds"], w["end_seconds"])
+            for w in warnings if "pacing" in w] == [
+        ("dialogue", 9, 10, 19), ("suspense", 11, 19, 30)]
     assert [w for w in warnings if w["kind"] == "unexplained_hold"] == [
         dict(kind="unexplained_hold", cut_id="two", start_seconds=10, end_seconds=19)]
 
