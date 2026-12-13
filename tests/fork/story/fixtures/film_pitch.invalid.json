@@ -1,0 +1,18 @@
+{
+  "version": "1.0",
+  "logline": "A station keeper intercepts a signal from a train lost at sea.",
+  "comps": [
+    "A single-location mystery"
+  ],
+  "genre_promise": "An intimate mystery",
+  "audience": "Mystery audiences",
+  "duration_seconds": 0,
+  "render_runtime": "ffmpeg",
+  "sample": "sample.mp4",
+  "delivery_spec": "1080p 24fps stereo",
+  "budget_by_act_usd": {
+    "act_1": 1,
+    "act_2": 2,
+    "act_3": 1
+  }
+}

@@ -1,0 +1,31 @@
+Title: Tiếng chuông
+
+# Hồi một
+
+## Tiếng chuông
+
+.NỘI. GA - ĐÊM #12#
+
+= Ai gọi lúc nửa đêm?
+
+Linh nhấc máy. [[char: linh]] [[char: bao]]
+
+@LINH [[char: linh]] [[line: line-12a]]
+(thì thầm)
+Ai đó?
+
+@NGƯỜI GỌI (V.O.) ^ [[char: caller]] [[line: line-12b]]
+Đừng lên tàu.
+
+.NGOẠI. SÂN GA - ĐÊM #14#
+
+= Chuyến tàu cuối đã về?
+
+[[scene: 12]] Đèn bật sáng.
+
+@BẢO (O.S.) [[char: bao]]
+Em thấy rồi.
+
+/*
+.INT. CUT SCENE #13#
+*/
