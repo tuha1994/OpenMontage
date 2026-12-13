@@ -3,6 +3,7 @@ from hashlib import file_digest
 import math
 from pathlib import Path
 from tools.base_tool import BaseTool, ToolResult
+from tools.fork.shoot.prompt import plan_take_prompt
 
 
 def local_file(root, value, digest=None):
@@ -34,11 +35,11 @@ def submit_take(tasks, *, route, selector, registry, shot, frames, dialogue, tak
     if timing is None:
         raise ValueError("Missing timing lock")
     duration = timing["duration_seconds"]
-    if not math.isfinite(duration) or duration <= 0:
+    if type(duration) not in (float, int) or not math.isfinite(duration) or duration <= 0:
         raise ValueError("Invalid timing lock")
     inputs = {k:settings[k] for k in ("canvas_project_id","quoted_cost_usd","budget_usd","credit_ceiling")}
-    inputs.update(prompt=shot["storyboard"]["prompt"]+". Axis: "+shot["axis"], duration=math.ceil(duration))
-    cues = [c for c in dialogue["cues"] if c["shot_id"]==shot["shot_id"] and c["delivery"]=="on_screen"]
+    locked_cues = [c for c in dialogue["cues"] if c["shot_id"] == shot["shot_id"]]
+    cues = [c for c in locked_cues if c["delivery"] == "on_screen"]
     if cues or rank=="D3":
         images=[first]
         audio=[]
@@ -56,6 +57,26 @@ def submit_take(tasks, *, route, selector, registry, shot, frames, dialogue, tak
             inputs["reference_video_paths"]=[local_file(root,motion_reference)]
     else:
         inputs.update(reference_image_path=first,last_image_path=last)
+    mode = "m2v" if cues or rank == "D3" else "first_last_frame"
+    profile = shot.get("generation_profile", settings.get("generation_profile"))
+    if "generation_profile" in settings and profile != settings["generation_profile"]:
+        raise ValueError("Requested generation profile differs from board")
+    if profile is None and "beats" not in shot:
+        # FilmTasks verifies revision, route and payload on replay. A pending or
+        # completed legacy entry can be reconciled without commissioning a new take.
+        with tasks.progress.transaction() as db:
+            known = db.execute("SELECT 1 FROM takes WHERE take_id=?", (take_id,)).fetchone()
+        if not known:
+            raise ValueError("A verified generation profile is required for a new take")
+        prompt = shot["storyboard"]["prompt"] + ". Axis: " + shot["axis"]
+        seconds = math.ceil(duration)
+    else:
+        prompt, seconds = plan_take_prompt(route, shot, duration, locked_cues, profile, mode)
+        if ("beats" in shot or seconds > math.ceil(duration) or "quoted_duration_seconds" in settings):
+            quoted = settings.get("quoted_duration_seconds")
+            if type(quoted) is not int or quoted != seconds:
+                raise ValueError("Approve the quote for the full generated duration")
+    inputs.update(prompt=prompt, duration=seconds)
     return tasks.submit(shot_id=shot["shot_id"],take_id=take_id,route=route,selector=selector,
                         registry=registry,inputs=inputs)
 

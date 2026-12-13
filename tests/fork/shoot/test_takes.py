@@ -25,6 +25,8 @@ def test_pinned_video_request(tmp_path, rank):
         submit_take(tasks,**kw)
     tasks.submit.assert_not_called()
     kw["approved_model"]="fixture"
+    kw["settings"]["generation_profile"] = dict(model="fixture", backend="cli",
+        mode="m2v" if rank in ("D1", "D3") else "first_last_frame", allowed_durations_seconds=[3])
     if rank=="D3":
         with pytest.raises(ValueError,match="previs"):
             submit_take(tasks,**kw)
