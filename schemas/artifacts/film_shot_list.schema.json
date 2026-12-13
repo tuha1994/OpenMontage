@@ -26,6 +26,31 @@
     }
   },
   "$defs": {
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model", "backend", "mode", "allowed_durations_seconds"],
+      "properties": {
+        "model": {"type": "string", "pattern": "\\S"},
+        "backend": {"type": "string", "pattern": "\\S"},
+        "mode": {"enum": ["m2v", "first_last_frame"]},
+        "allowed_durations_seconds": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"type": "integer", "minimum": 1}
+        }
+      }
+    },
+    "beat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start_seconds", "end_seconds", "action", "camera"],
+      "properties": {
+        "start_seconds": {"type": "number", "minimum": 0},
+        "end_seconds": {"type": "number", "exclusiveMinimum": 0},
+        "action": {"$ref": "#/$defs/id"},
+        "camera": {"$ref": "#/$defs/id"}
+      }
+    },
     "id": {
       "type": "string",
       "minLength": 1,
@@ -41,6 +66,7 @@
     "shot": {
       "type": "object",
       "additionalProperties": false,
+      "dependentRequired": {"beats": ["generation_profile"]},
       "required": [
         "scene_id",
         "shot_id",
@@ -58,6 +84,8 @@
         "storyboard"
       ],
       "properties": {
+        "generation_profile": {"$ref": "#/$defs/profile"},
+        "beats": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/beat"}},
         "scene_id": {
           "$ref": "#/$defs/id"
         },
