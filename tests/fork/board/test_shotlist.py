@@ -82,3 +82,64 @@ def test_narration_without_visible_speaker():
     shot = build_shot_list(**request)["shots"][0]
     assert shot["character_ids"] == []
     assert shot["dialogue_ids"] == ["12-L1"]
+
+
+def timed_request(edges, allowed):
+    request = fixture("request")
+    draft = request["breakdown"][0]
+    request.update(max_duration_seconds=max(allowed), generation_profile={
+        "model": "fixture", "backend": "cli", "mode": "m2v", "allowed_durations_seconds": allowed})
+    draft.update(duration_seconds=edges[-1], beats=[
+        {"start_seconds": left, "end_seconds": right, "action": f"Action {index}", "camera": "Hold"}
+        for index, (left, right) in enumerate(zip(edges, edges[1:]))])
+    return request
+
+
+def test_timed_tool_preserves_four_beats_in_one_take():
+    registry.discover()
+    request = timed_request([0, 4, 6, 10, 12], [4, 8, 12, 15])
+    result = registry.get("film_shot_list").execute(request)
+    assert result.success, result.error
+    shot, = result.data["shots"]
+    assert shot["duration_seconds"] == 12
+    assert shot["beats"] == request["breakdown"][0]["beats"]
+    assert shot["generation_profile"] == request["generation_profile"]
+
+
+def test_split_on_beat_that_keeps_full_cue_and_localizes_part():
+    request = timed_request([0, 4, 9, 12, 16, 20], [4, 12, 15])
+    request["breakdown"][0]["dialogue"][0].update(start_seconds=10, end_seconds=14)
+    shots = build_shot_list(**request)["shots"]
+    assert [shot["duration_seconds"] for shot in shots] == [9, 11]
+    assert [b["end_seconds"] for b in shots[1]["beats"]] == [3, 7, 11]
+    assert shots[1]["dialogue_windows"][0]["start_seconds"] == 1
+    request.update(max_duration_seconds=30)
+    request["generation_profile"]["allowed_durations_seconds"].append(30)
+    assert len(build_shot_list(**request)["shots"]) == 1
+
+
+@pytest.mark.parametrize("fault", ["gap", "overlap", "short", "long_beat", "stranded_cue",
+                                   "no_profile", "cap", "bad_profile", "empty_beats"])
+def test_malformed_or_unsplittable_timed_draft(fault):
+    request = timed_request([0, 8, 16], [4, 8, 15])
+    draft = request["breakdown"][0]
+    if fault == "gap":
+        draft["beats"][1]["start_seconds"] = 9
+    elif fault == "overlap":
+        draft["beats"][1]["start_seconds"] = 7
+    elif fault == "short":
+        draft["beats"][1]["end_seconds"] = 15
+    elif fault == "long_beat":
+        draft["beats"] = [dict(draft["beats"][0], end_seconds=16)]
+    elif fault == "stranded_cue":
+        draft["dialogue"][0].update(start_seconds=7, end_seconds=9)
+    elif fault == "no_profile":
+        del request["generation_profile"]
+    elif fault == "cap":
+        request["max_duration_seconds"] = 30
+    elif fault == "bad_profile":
+        request["generation_profile"]["allowed_durations_seconds"].append(0)
+    elif fault == "empty_beats":
+        draft["beats"] = []
+    with pytest.raises((ValueError, ValidationError)):
+        build_shot_list(**request)
