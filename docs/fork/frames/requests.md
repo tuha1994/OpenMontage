@@ -1,0 +1,1 @@
+Register the keyframe director and film_keyframes tool after previs and voice. Publish film_keyframes with one approved first/last path and digest for each shot. The image submission path requires the APIMart adapter on the integration branch.
