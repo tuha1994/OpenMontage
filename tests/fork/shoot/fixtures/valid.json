@@ -1,0 +1,13 @@
+{
+  "takes": [
+    {
+      "scene_id": "fixture",
+      "shot_id": "fixture",
+      "take_id": "fixture",
+      "task_id": "fixture",
+      "path": "fixture",
+      "reason": "fixture",
+      "revision": "fixture"
+    }
+  ]
+}
