@@ -104,6 +104,17 @@ def measure(path):
     return stats
 
 
+def render_filter_graph(inputs, graph, label, premix):
+    prefix = ["-v", "error", *inputs]
+    output = [str(graph), "-map", label, "-c:a", "pcm_f32le", str(premix)]
+    try:
+        ffmpeg([*prefix, "-/filter_complex", *output])
+    except ValueError as exc:
+        if "Unrecognized option '/filter_complex'" not in str(exc):
+            raise
+        ffmpeg([*prefix, "-filter_complex_script", *output])
+
+
 def render(root, cues, runtime, scratch):
     if not cues:
         raise ValueError("No audible cues selected")
@@ -137,8 +148,7 @@ def render(root, cues, runtime, scratch):
     premix = scratch / "premix.wav"
     graph = scratch / "filters.txt"
     graph.write_text(";".join(filters), encoding="utf-8")
-    ffmpeg(["-v", "error", *inputs, "-filter_complex_script", str(graph), "-map", label,
-            "-c:a", "pcm_f32le", str(premix)])
+    render_filter_graph(inputs, graph, label, premix)
     stats = measure(premix)
     normalizer = ("loudnorm=I=-16:TP=-2:LRA=11:linear=true"
                   f":measured_I={stats['input_i']}:measured_TP={stats['input_tp']}"

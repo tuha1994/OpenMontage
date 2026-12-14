@@ -42,6 +42,20 @@ def test_registry_and_fixtures():
         validator.validate(json.loads((fixture / "invalid.json").read_text("utf-8")))
 
 
+def test_legacy_filter_graph_option(monkeypatch, tmp_path):
+    from tools.fork.sound import mix
+
+    calls = []
+    def legacy_ffmpeg(args):
+        calls.append(args)
+        if "-/filter_complex" in args:
+            raise ValueError("FFmpeg failed: Unrecognized option '/filter_complex'.")
+
+    monkeypatch.setattr(mix, "ffmpeg", legacy_ffmpeg)
+    mix.render_filter_graph([], tmp_path / "graph", "[mix]", tmp_path / "mix.wav")
+    assert calls[1] == ["-filter_complex_script" if arg == "-/filter_complex" else arg for arg in calls[0]]
+
+
 def test_edit_handles_and_cue_boundaries():
     cues = collect_cues(edit(), dialogue(), [selection()])
     assert [(c["start_seconds"], c["source_in_seconds"], c["duration_seconds"]) for c in cues[:2]] == [
