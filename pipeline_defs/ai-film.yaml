@@ -1,0 +1,135 @@
+name: ai-film
+version: "1.0"
+description: Narrative film production from research and Fountain screenplay to approved takes, picture lock, mix and delivery.
+category: cinematic
+stability: production
+default_checkpoint_policy: guided
+orchestration:
+  mode: executive-producer
+  skill: pipelines/ai-film/executive-producer
+compatible_playbooks:
+  recommended: [fork-cinema]
+  custom_allowed: true
+required_skills:
+  - pipelines/ai-film/executive-producer
+  - pipelines/ai-film/pitch-director
+  - meta/checkpoint-protocol
+  - meta/reviewer
+
+stages:
+  - name: research
+    skill: pipelines/ai-film/research-director
+    produces: [research_brief]
+    human_approval_default: false
+
+  - name: proposal
+    skill: pipelines/cinematic/proposal-director
+    required_artifacts_in: [research_brief]
+    produces: [film_pitch, proposal_packet, decision_log]
+    human_approval_default: true
+    review_focus: [Creative direction, sample, delivery target, renderer family and runtime, budget by act]
+
+  - name: story
+    skill: pipelines/ai-film/story-director
+    required_artifacts_in: [film_pitch, decision_log]
+    produces: [film_beats]
+    human_approval_default: false
+
+  - name: screenplay
+    skill: pipelines/ai-film/screenplay-director
+    required_artifacts_in: [film_pitch, film_beats]
+    tools_available: [fountain_to_screenplay]
+    produces: [film_screenplay]
+    human_approval_default: true
+
+  - name: bible
+    skill: pipelines/ai-film/bible-director
+    required_artifacts_in: [film_pitch, film_screenplay]
+    tools_available: [image_selector, apimart_gpt_image]
+    produces: [film_character_bible, film_world_bible, film_look_bible]
+    human_approval_default: true
+
+  - name: shotlist
+    skill: pipelines/ai-film/shotlist-director
+    required_artifacts_in: [film_screenplay, film_beats, film_character_bible, film_world_bible, film_look_bible]
+    tools_available: [film_shot_list, image_selector, apimart_gpt_image]
+    produces: [film_shot_list]
+    human_approval_default: true
+
+  - name: previs
+    skill: pipelines/ai-film/previs-director
+    required_artifacts_in: [film_shot_list]
+    tools_available: [film_previs]
+    produces: [scene_plan]
+    human_approval_default: true
+    review_focus: [Camera path, staging, provisional shot timing]
+
+  - name: voice
+    skill: pipelines/ai-film/voice-director
+    required_artifacts_in: [film_screenplay, film_character_bible, film_shot_list, scene_plan]
+    tools_available: [elevenlabs_tts, film_dialogue_timing, film_previs]
+    produces: [film_dialogue, scene_plan]
+    human_approval_default: true
+    review_focus: [Casting and recorded performances, word timing, updated animatic]
+
+  - name: keyframes
+    skill: pipelines/ai-film/keyframe-director
+    required_artifacts_in: [film_shot_list, film_character_bible, film_world_bible, film_look_bible, film_dialogue, scene_plan]
+    tools_available: [image_selector, apimart_gpt_image, film_keyframes]
+    produces: [film_keyframes]
+    human_approval_default: true
+
+  - name: shoot
+    skill: pipelines/ai-film/shoot-director
+    required_artifacts_in: [film_shot_list, film_dialogue, scene_plan, film_keyframes, film_character_bible, film_world_bible, film_look_bible]
+    tools_available: [video_selector, dreamina_video]
+    produces: [asset_manifest]
+    human_approval_default: false
+
+  - name: dailies
+    skill: pipelines/ai-film/dailies-director
+    required_artifacts_in: [film_shot_list, film_dialogue, asset_manifest, decision_log]
+    tools_available: [visual_qa, face_tracker, film_dailies]
+    produces: [film_takes, script, scene_plan, asset_manifest, decision_log]
+    human_approval_default: true
+
+  - name: cut
+    skill: pipelines/ai-film/cut-director
+    required_artifacts_in: [film_takes, film_pitch, decision_log, asset_manifest]
+    tools_available: [film_cut]
+    produces: [edit_decisions]
+    human_approval_default: true
+
+  - name: sound
+    skill: pipelines/ai-film/sound-director
+    required_artifacts_in: [edit_decisions, film_dialogue]
+    tools_available: [elevenlabs_sfx, music_gen, film_sound_mix]
+    produces: [film_sound_plan]
+    human_approval_default: true
+
+  - name: finish
+    skill: pipelines/ai-film/finish-director
+    required_artifacts_in: [edit_decisions, film_sound_plan, film_look_bible, asset_manifest, decision_log]
+    tools_available: [color_grade, face_restore]
+    produces: [decision_log]
+    human_approval_default: false
+
+  - name: compose
+    skill: pipelines/cinematic/compose-director
+    required_artifacts_in: [film_pitch, proposal_packet, edit_decisions, film_sound_plan, asset_manifest, decision_log]
+    tools_available: [video_compose]
+    produces: [render_report]
+    human_approval_default: false
+
+  - name: qc
+    skill: pipelines/ai-film/qc-director
+    required_artifacts_in: [render_report, edit_decisions, film_sound_plan, film_look_bible]
+    tools_available: [visual_qa]
+    produces: [final_review]
+    human_approval_default: true
+
+  - name: deliver
+    skill: pipelines/ai-film/deliver-director
+    required_artifacts_in: [render_report, final_review, decision_log]
+    produces: [publish_log]
+    human_approval_default: true
