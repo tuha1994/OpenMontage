@@ -49,5 +49,13 @@ def write_film_checkpoint(pipeline_dir, project_id, stage, status, artifacts, *,
             raise ValueError(f"Missing required artifacts: {sorted(missing)}")
     for name, value in artifacts.items():
         jsonschema.validate(value, _schema(schema_dir, name))
+    if pipeline_type == "ai-film" and stage == "proposal" and status == "completed":
+        runtime = artifacts["film_pitch"]["render_runtime"]
+        plan = artifacts["proposal_packet"]["production_plan"]
+        decisions = [d for d in artifacts["decision_log"]["decisions"]
+                     if d["category"] == "render_runtime_selection"]
+        if (plan.get("render_runtime") != runtime or not decisions
+                or decisions[-1]["selected"] != runtime or not decisions[-1].get("user_approved")):
+            raise ValueError("Pitch, proposal and approved runtime decision must agree")
     return write_checkpoint(pipeline_dir, project_id, stage, status, artifacts,
                             pipeline_type=pipeline_type, **kwargs)
